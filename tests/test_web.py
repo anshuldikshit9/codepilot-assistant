@@ -91,3 +91,15 @@ def test_daily_quota_stops_calls(client, monkeypatch):
     monkeypatch.setenv('DEMO_DAILY_CALL_LIMIT', '0')
     assert client.post('/api/ask', json={'question':'inventory stock'}).status_code == 429
     assert client.post('/api/ask', json={'question':'inventory stock', 'source_only':True}).status_code == 200
+
+
+@pytest.mark.parametrize('status,payload', [(401, {'error':'bad credentials'}), (429, {'error':'rate limit'}), (200, {'choices':[]})])
+def test_upstream_failures_are_safe_and_release_request(client, monkeypatch, status, payload):
+    monkeypatch.setenv('GROQ_API_KEY', 'test-secret')
+    real_client = httpx.AsyncClient
+    monkeypatch.setattr(web.httpx, 'AsyncClient', lambda **kw: real_client(transport=httpx.MockTransport(lambda request: httpx.Response(status, json=payload)), **kw))
+    response = client.post('/api/ask', json={'question':'inventory stock'})
+    assert response.status_code == (429 if status == 429 else 502)
+    assert 'bad credentials' not in response.text
+    assert 'test-secret' not in response.text
+    assert not web.inflight

@@ -18,10 +18,38 @@ function setMode(value) {
     button.setAttribute('aria-pressed', String(selected));
   });
 }
+function formatAnswer(text) {
+  const fragment = document.createDocumentFragment();
+  let code = null;
+  for (const line of text.split('\n')) {
+    if (line.trimStart().startsWith('```')) {
+      if (code) { fragment.append(code); code = null; }
+      else { code = document.createElement('pre'); code.className = 'answer-code'; }
+      continue;
+    }
+    if (code) { code.append(document.createTextNode(line + '\n')); continue; }
+    const heading = /^#{1,4}\s+/.test(line);
+    const element = document.createElement(heading ? 'h3' : 'div');
+    const content = heading ? line.replace(/^#{1,4}\s+/, '') : line;
+    const matcher = /(`[^`]+`|\*\*[^*]+\*\*)/g;
+    let end = 0;
+    for (const match of content.matchAll(matcher)) {
+      element.append(document.createTextNode(content.slice(end, match.index)));
+      const inline = document.createElement(match[0].startsWith('`') ? 'code' : 'strong');
+      inline.textContent = match[0].startsWith('`') ? match[0].slice(1, -1) : match[0].slice(2, -2);
+      element.append(inline); end = match.index + match[0].length;
+    }
+    element.append(document.createTextNode(content.slice(end) || (content ? '' : '\u00a0')));
+    fragment.append(element);
+  }
+  if (code) fragment.append(code);
+  return fragment;
+}
 function addMessage(role, text, citations = [], meta = '') {
   const article = document.createElement('article'); article.className = `message ${role}`;
   const label = document.createElement('div'); label.className = 'message-label'; label.textContent = role === 'user' ? 'YOU' : 'CODEPILOT';
-  const body = document.createElement('div'); body.className = 'message-body'; body.textContent = text;
+  const body = document.createElement('div'); body.className = 'message-body';
+  if (role === 'assistant') body.append(formatAnswer(text)); else body.textContent = text;
   article.append(label, body);
   if (citations.length) {
     const list = document.createElement('div'); list.className = 'citations';

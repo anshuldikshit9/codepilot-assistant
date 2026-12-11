@@ -254,7 +254,7 @@ async def ask(payload: Question, request: Request, response: Response):
             answer = result.json()["choices"][0]["message"]["content"]
             if not isinstance(answer, str) or not answer.strip():
                 raise HTTPException(502, "The model returned an empty answer. Try again or use Source search.")
-    except (httpx.HTTPError, KeyError, ValueError) as error:
+    except (httpx.HTTPError, KeyError, ValueError, IndexError, TypeError) as error:
         raise HTTPException(502, "The AI service is temporarily unavailable. Source search still works.") from error
     finally:
         with lock:

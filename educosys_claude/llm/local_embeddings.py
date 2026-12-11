@@ -1,12 +1,15 @@
 """Local embedding adapter for the desktop vector-search pipeline."""
 from functools import lru_cache
+from pathlib import Path
 from langchain_core.embeddings import Embeddings
 
 
 @lru_cache(maxsize=2)
 def _model(name):
     from fastembed import TextEmbedding
-    return TextEmbedding(model_name=name)
+    cache = Path(__file__).resolve().parents[2] / ".educosys" / "models"
+    cache.mkdir(parents=True, exist_ok=True)
+    return TextEmbedding(model_name=name, cache_dir=str(cache))
 
 
 class LocalEmbeddings(Embeddings):
