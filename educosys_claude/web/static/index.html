@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore a codebase, trace answers to source, and review proposed changes with CodePilot.">
+  <title>CodePilot — Understand your code</title>
+  <link rel="stylesheet" href="/static/style.css"><script src="/static/app.js" defer></script>
+</head>
+<body>
+<aside class="sidebar">
+  <a class="brand" href="/" aria-label="CodePilot home"><span class="brand-mark">⌘</span> CodePilot<span class="beta">DEMO</span></a>
+  <button class="new-chat" id="reset">＋ New conversation</button>
+  <div class="section-label">WORKSPACE</div>
+  <h2 id="project">Sample commerce application</h2>
+  <p class="subtle" id="stats">Loading source…</p>
+  <nav id="files" aria-label="Project source files"></nav>
+  <label class="upload" for="archive">↑ Open a project ZIP</label>
+  <input id="archive" type="file" accept=".zip,application/zip" hidden>
+  <p class="upload-note">Public or sample code only. Up to 2 MB zipped, 1 MB source. Never upload credentials or private code.</p>
+  <div class="sidebar-bottom"><span class="status-dot"></span><span id="connection">Connecting…</span><p>Built by Anshul Dikshit<br>Extended from an Educosys course capstone.</p></div>
+</aside>
+<main>
+  <header class="topbar"><span>Codebase assistant</span><span class="pill">Read · Understand · Propose</span></header>
+  <div class="workspace">
+    <section class="conversation" aria-label="Conversation">
+      <div id="welcome" class="welcome">
+        <div class="spark">✳</div><p class="eyebrow">LESS SEARCHING. MORE UNDERSTANDING.</p>
+        <h1>Get to know<br>your codebase.</h1>
+        <p class="intro">Ask how it works, find the logic, or plan a change.<br>Every answer starts with your source.</p>
+        <div class="suggestions">
+          <button data-question="How does inventory reservation prevent overselling?">↗ Trace inventory reservation</button>
+          <button data-question="How are cart discounts calculated and validated?">↗ Understand cart discounts</button>
+          <button data-question="Review the session expiration logic for edge cases." data-mode="review">↗ Review session expiration</button>
+        </div>
+      </div>
+      <div id="messages" aria-live="polite"></div>
+      <div id="progress" class="progress" hidden><span class="pulse"></span> Retrieving source and preparing a response…</div>
+      <div id="error" role="alert" hidden></div>
+      <form id="composer" class="composer">
+        <div class="modes" role="group" aria-label="Assistant mode">
+          <button type="button" data-mode="explain" class="active" aria-pressed="true">Explain</button>
+          <button type="button" data-mode="review" aria-pressed="false">Review</button>
+          <button type="button" data-mode="plan" aria-pressed="false">Plan a change</button>
+          <button type="button" data-mode="patch" aria-pressed="false">Propose a patch</button>
+        </div>
+        <label class="sr-only" for="question">Ask about your code</label>
+        <textarea id="question" placeholder="What would you like to understand?" maxlength="1500" rows="2" required></textarea>
+        <div class="composer-bottom">
+          <label class="source-toggle"><input type="checkbox" id="source-only"> Source search</label>
+          <input id="access-code" type="password" placeholder="Demo access code" aria-label="Demo access code" hidden autocomplete="off">
+          <button id="send" type="submit" aria-label="Send question">↑</button>
+        </div>
+      </form>
+      <p class="footnote">Review generated suggestions before using them. This demo never executes or changes your code.</p>
+    </section>
+    <aside id="source-panel" class="source-panel" aria-label="Source preview" hidden>
+      <div class="source-header"><span id="source-title">Source</span><button id="close-source" aria-label="Close source preview">×</button></div>
+      <pre id="source-content"></pre>
+    </aside>
+  </div>
+</main>
+</body></html>

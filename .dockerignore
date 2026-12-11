@@ -1,0 +1,12 @@
+.env
+.env.*
+.venv
+.git
+.educosys
+data
+__pycache__
+.pytest_cache
+tests
+*.db
+*.sqlite3
+*.zip

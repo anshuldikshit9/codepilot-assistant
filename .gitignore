@@ -1,0 +1,25 @@
+# Secrets — never commit
+.env
+.env.*
+!.env.example
+.educosys/
+.pytest_cache/
+data/
+*.sqlite3
+*.db
+*.zip
+
+# Vector store data
+.chromadb/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# Poetry
+poetry.lock
+
+# Virtual environments
+.venv/
+venv/
