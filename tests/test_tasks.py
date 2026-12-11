@@ -28,6 +28,12 @@ def test_invalid_dependency_graph_rejected(store, deps):
     assert store.get_latest_approved_project() is None
 
 
+def test_completed_project_remains_visible_in_status(store):
+    pid = store.create_project("goal", make_plan([]))
+    store.complete_task(store.get_all_tasks(pid)[0]["id"], "done")
+    assert store.get_latest_project() == pid
+
+
 def test_dependency_runs_after_prerequisite_only(store):
     pid = store.create_project("goal", make_plan([], ['task_0']))
     tasks = store.get_all_tasks(pid)

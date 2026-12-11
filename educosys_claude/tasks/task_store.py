@@ -216,6 +216,12 @@ class SQLiteTaskStore:
     # Atomic state transitions
     # ------------------------------------------------------------------
 
+    def get_latest_project(self) -> str | None:
+        """Return the latest approved project, including completed/failed ones for status display."""
+        with self._conn() as conn:
+            row = conn.execute("SELECT id FROM projects WHERE status='approved' ORDER BY created_at DESC LIMIT 1").fetchone()
+        return row["id"] if row else None
+
     def claim_task(self, task_id: str) -> bool:
         """
         Atomically transition a task from PENDING → IN_PROGRESS.

@@ -22,7 +22,7 @@ def show_task_status() -> None:
     """Print a Rich table of all tasks for the latest approved project."""
     db_path    = config.get("tasks", {}).get("db_path", ".educosys/tasks.db")
     store      = SQLiteTaskStore(db_path)
-    project_id = store.get_latest_approved_project()
+    project_id = store.get_latest_project()
 
     if not project_id:
         console.print("[yellow]No active project found. Run /plan <goal> first.[/yellow]")

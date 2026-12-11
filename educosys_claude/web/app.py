@@ -112,7 +112,7 @@ async def boundaries(request, call_next):
     if request.method in {"POST", "PUT", "DELETE"}:
         # Prevent cross-origin cookie-authenticated requests without trusting arbitrary forwarded hosts.
         origin = request.headers.get("origin")
-        if origin and origin.rstrip("/") not in {str(request.base_url).rstrip("/"), os.getenv("PUBLIC_APP_URL", "").rstrip("/")}:
+        if origin and origin.rstrip("/") not in {str(request.base_url).rstrip("/"), os.getenv("PUBLIC_APP_URL", "").rstrip("/"), os.getenv("RENDER_EXTERNAL_URL", "").rstrip("/")}:
             return JSONResponse({"detail": "Cross-origin requests are not allowed"}, status_code=403)
         try:
             length = int(request.headers.get("content-length", "-1"))

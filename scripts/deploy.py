@@ -64,6 +64,7 @@ def main():
     parser.add_argument("--publish", action="store_true")
     parser.add_argument("--deploy", action="store_true")
     parser.add_argument("--status", action="store_true")
+    parser.add_argument("--redeploy", action="store_true")
     args = parser.parse_args()
     values = dotenv_values(ROOT / ".env")
     receipt = json.loads(RECEIPT.read_text()) if RECEIPT.exists() else {}
@@ -111,7 +112,7 @@ def main():
             RECEIPT.write_text(json.dumps(receipt, indent=2))
             print("Published source:", receipt["repo_url"])
             print("Published files:", len(manifest))
-    if args.deploy or args.status:
+    if args.deploy or args.status or args.redeploy:
         token = values.get("RENDER_API_KEY")
         if not token:
             raise RuntimeError("Add RENDER_API_KEY to .env")
@@ -145,6 +146,9 @@ def main():
                 RECEIPT.write_text(json.dumps(receipt, indent=2))
                 print("Created free service:", receipt["service_id"])
             if receipt.get("service_id"):
+                if args.redeploy:
+                    deployed = request(client, "POST", f"/services/{receipt['service_id']}/deploys", json={"clearCache": "do_not_clear", "commitId": receipt["commit"]})
+                    receipt["deploy_id"] = deployed.get("id")
                 service = request(client, "GET", f"/services/{receipt['service_id']}")
                 details = service.get("serviceDetails", {})
                 receipt["live_url"] = details.get("url") or receipt.get("live_url")

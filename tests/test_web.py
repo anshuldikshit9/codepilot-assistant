@@ -57,6 +57,11 @@ def test_cross_origin_and_oversized_requests_rejected(client):
     assert client.post('/api/ask', content='x' * 20000).status_code == 413
 
 
+def test_canonical_render_https_origin_allowed(client, monkeypatch):
+    monkeypatch.setenv('RENDER_EXTERNAL_URL', 'https://codepilot.example')
+    assert client.post('/api/ask', json={'question':'inventory stock'}, headers={'Origin':'https://codepilot.example'}).status_code == 200
+
+
 def test_secret_not_exposed_and_code_required(client, monkeypatch):
     monkeypatch.setenv('GROQ_API_KEY', 'test-secret-do-not-leak')
     monkeypatch.setenv('DEMO_ACCESS_CODE', 'code-secret')

@@ -69,7 +69,10 @@ class _CodebaseEventHandler(FileSystemEventHandler):
 
     def _is_indexable(self, path: str) -> bool:
         """True if the file extension is one the indexer knows how to parse."""
-        return Path(path).suffix.lower() in ALL_EXTENSIONS
+        candidate = Path(path)
+        skip = {".git", ".venv", "venv", ".educosys", "node_modules", "__pycache__", "dist", "build"}
+        return (candidate.suffix.lower() in ALL_EXTENSIONS
+                and not any(part in skip or part.startswith(".env") for part in candidate.parts))
 
     def _schedule(self, action: str, filepath: str) -> None:
         """
