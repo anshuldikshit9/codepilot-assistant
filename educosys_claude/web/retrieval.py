@@ -23,8 +23,9 @@ def tokens(text):
 
 
 class CodeIndex:
-    def __init__(self, chunks):
+    def __init__(self, chunks, documents=None):
         self.chunks = chunks
+        self.documents = documents or {}
         self.counts = [Counter(tokens(c["content"] + " " + c["source"] + " " + c["name"])) for c in chunks]
         self.lengths = [sum(count.values()) for count in self.counts]
         self.average = sum(self.lengths) / max(len(self.lengths), 1)
@@ -34,7 +35,9 @@ class CodeIndex:
     def from_directory(cls, directory):
         root = Path(directory).resolve()
         chunks = []
+        documents = {}
         for file in sorted(get_source_files(str(root))):
+            documents[Path(file).relative_to(root).as_posix()] = Path(file).read_bytes().decode('utf-8')
             try:
                 parsed = parse_file(file)
             except (SyntaxError, ValueError, UnicodeError):
@@ -43,7 +46,18 @@ class CodeIndex:
                 record = asdict(chunk)
                 record["source"] = Path(file).relative_to(root).as_posix()
                 chunks.append(record)
-        return cls(chunks)
+        return cls(chunks, documents)
+
+    @classmethod
+    def from_documents(cls, documents):
+        chunks = []
+        for path, content in sorted(documents.items()):
+            lines = content.splitlines()
+            for start in range(0, max(1, len(lines)), 40):
+                chunks.append({'source': path, 'name': path, 'type': 'block',
+                               'start_line': start + 1, 'end_line': min(start + 50, len(lines)),
+                               'content': '\n'.join(lines[start:start + 50])})
+        return cls(chunks, dict(documents))
 
     @classmethod
     def from_zip(cls, content):
@@ -62,9 +76,9 @@ class CodeIndex:
                         raise ValueError("Archive paths must stay inside the project")
                     if ((info.external_attr >> 16) & 0o170000) == 0o120000:
                         raise ValueError("Symbolic links are not supported")
-                    if info.is_dir() or any(part in SKIP or part.startswith(".env") for part in path.parts):
+                    if info.is_dir() or any(part in SKIP or part.startswith(".") for part in path.parts):
                         continue
-                    if path.suffix.lower() not in ALL_EXTENSIONS:
+                    if path.suffix.lower() not in ALL_EXTENSIONS | {'.html', '.css'}:
                         continue
                     # Configuration files may contain credentials. The demo accepts source and Markdown only.
                     if path.suffix.lower() in {".json", ".yaml", ".yml", ".toml", ".txt"}:
@@ -89,6 +103,10 @@ class CodeIndex:
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes(data)
             result = cls.from_directory(folder)
+        result.documents = {path.as_posix(): data.decode('utf-8') for path, data in selected}
+        missing = {p: text for p, text in result.documents.items() if p not in {c['source'] for c in result.chunks}}
+        if missing:
+            result = cls(result.chunks + cls.from_documents(missing).chunks, result.documents)
         if not result.chunks:
             raise ValueError("No indexable code found")
         return result
@@ -113,4 +131,4 @@ class CodeIndex:
         return [{**self.chunks[pos], "score": round(score, 4)} for score, pos in scored[:k]]
 
     def files(self):
-        return sorted(set(chunk["source"] for chunk in self.chunks))
+        return sorted(self.documents or set(chunk["source"] for chunk in self.chunks))

@@ -40,7 +40,7 @@ def git(*args, env=None):
 
 def source_files(include_workflow):
     selected = []
-    top_level = {"README.md", "RESUME.md", "pyproject.toml", "requirements-web.txt", "requirements-dev.txt", "render.yaml", "Dockerfile", ".dockerignore", ".gitignore", ".env.example"}
+    top_level = {"README.md", "RESUME.md", "PROJECT_STATUS.md", "pyproject.toml", "requirements-web.txt", "requirements-dev.txt", "render.yaml", "Dockerfile", ".dockerignore", ".gitignore", ".env.example"}
     for path in ROOT.rglob("*"):
         if not path.is_file() or path.is_symlink():
             continue
@@ -102,7 +102,7 @@ def main():
                 git("remote", "add", "origin", f"https://github.com/{OWNER}/{REPO}.git")
             git("add", "--", *manifest)
             if git("status", "--porcelain", "--untracked-files=no"):
-                git("-c", "user.name=Anshul Dikshit", "-c", f"user.email={identity['id']}+{OWNER}@users.noreply.github.com", "commit", "-m", "Build CodePilot web demo and fix course capstone reliability")
+                git("-c", "user.name=Anshul Dikshit", "-c", f"user.email={identity['id']}+{OWNER}@users.noreply.github.com", "commit", "-m", "Add reviewed browser file editing and formatted Markdown output")
             process_env = dict(os.environ)
             auth = base64.b64encode(f"x-access-token:{token}".encode()).decode()
             process_env.update(GIT_CONFIG_COUNT="1", GIT_CONFIG_KEY_0="http.https://github.com/.extraheader", GIT_CONFIG_VALUE_0=f"AUTHORIZATION: basic {auth}", GIT_TERMINAL_PROMPT="0")
@@ -161,6 +161,23 @@ def main():
 if __name__ == "__main__":
     try:
         main()
+    except httpx.TransportError as error:
+        # Report diagnostic categories only: never echo credentials or proxy URLs.
+        try:
+            host = error.request.url.host
+        except RuntimeError:
+            host = "deployment API"
+        causes = []
+        cause = error
+        while cause is not None and len(causes) < 6:
+            label = type(cause).__name__
+            code = getattr(cause, "winerror", None) or getattr(cause, "errno", None)
+            causes.append(f"{label} ({code})" if code is not None else label)
+            cause = cause.__cause__
+        print(f"Deployment connection failed for {host}: {' -> '.join(causes)}")
+        print("Check that api.github.com and api.render.com are reachable from your normal Windows terminal.")
+        print("If you use a VPN or proxy, check its connection and access rules. Do not change API keys for a network error.")
+        sys.exit(1)
     except Exception as error:
         print("Deployment stopped:", str(error) if isinstance(error, RuntimeError) else type(error).__name__)
         sys.exit(1)

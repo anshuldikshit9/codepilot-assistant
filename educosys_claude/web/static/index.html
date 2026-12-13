@@ -1,10 +1,10 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Explore a codebase, trace answers to source, and review proposed changes with CodePilot.">
   <title>CodePilot — Understand your code</title>
-  <link rel="stylesheet" href="/static/style.css"><script src="/static/app.js" defer></script>
+  <link rel="stylesheet" href="/static/style.css"><script src="/static/markdown.js" defer></script><script src="/static/files.js" defer></script><script src="/static/app.js" defer></script>
 </head>
 <body>
 <aside class="sidebar">
@@ -13,50 +13,90 @@
   <div class="section-label">WORKSPACE</div>
   <h2 id="project">Sample commerce application</h2>
   <p class="subtle" id="stats">Loading source…</p>
+  <div class="project-actions">
+    <button id="open-folder" class="repository-button" type="button">Open folder</button>
+    <button id="open-files" class="repository-button" type="button">Open files</button>
+  </div>
+  <label class="upload plain-upload" for="plain-files">Upload individual files</label>
+  <input id="plain-files" type="file" multiple hidden>
+  <input id="folder-files" type="file" webkitdirectory multiple hidden>
+  <button id="open-repository" class="server-folder" type="button" hidden>Open server folder (local mode)</button>
+  <p id="workspace-kind" class="subtle"></p>
+  <input id="file-filter" type="search" placeholder="Find a file..." aria-label="Filter repository files">
   <nav id="files" aria-label="Project source files"></nav>
   <label class="upload" for="archive">↑ Open a project ZIP</label>
   <input id="archive" type="file" accept=".zip,application/zip" hidden>
-  <p class="upload-note">Public or sample code only. Up to 2 MB zipped, 1 MB source. Never upload credentials or private code. AI answers send retrieved excerpts to Groq.</p>
+  <a id="export-source" class="export-link" href="/api/export">Download current source</a>
+  <p class="upload-note">Choose source, Markdown, or text files. Review the selection before uploading. Up to 150 files, 120 KB each, 1 MB total. AI context is sent to Groq. Exclude secrets.</p>
   <div class="sidebar-bottom"><span class="status-dot"></span><span id="connection">Connecting…</span><p>Built by Anshul Dikshit<br>Extended from an Educosys course capstone.</p></div>
 </aside>
 <main>
-  <header class="topbar"><span>Codebase assistant</span><span class="pill">Read · Understand · Propose</span></header>
+  <header class="topbar"><span>Codebase assistant</span><div class="topbar-actions"><span class="pill">Read · Build · Review</span><button id="theme-toggle" type="button" aria-label="Switch to light theme">Light theme</button><button id="reset-mobile" type="button" aria-label="Start a new conversation">New chat</button></div></header>
   <div class="workspace">
     <section class="conversation" aria-label="Conversation">
       <div id="welcome" class="welcome">
         <div class="spark">✳</div><p class="eyebrow">LESS SEARCHING. MORE UNDERSTANDING.</p>
-        <h1>Get to know<br>your codebase.</h1>
-        <p class="intro">Ask how it works, find the logic, or plan a change.<br>Every answer starts with your source.</p>
+        <h1>What will you<br>build today?</h1>
+        <p class="intro">Open a repository. Describe a change.<br>Review every diff and decide what stays.</p>
         <div class="suggestions">
           <button data-question="How does inventory reservation prevent overselling?">↗ Trace inventory reservation</button>
           <button data-question="How are cart discounts calculated and validated?">↗ Understand cart discounts</button>
-          <button data-question="Review the session expiration logic for edge cases." data-mode="review">↗ Review session expiration</button>
+          <button data-question="Add an inventory restock operation with input validation and a unit test." data-mode="patch">↗ Build inventory restocking</button>
         </div>
       </div>
       <div id="messages" aria-live="polite"></div>
       <div id="progress" class="progress" hidden><span class="pulse"></span> Retrieving source and preparing a response…</div>
-      <div id="error" role="alert" hidden></div>
+      <div id="error" role="alert" hidden></div><div id="notice" role="status" hidden></div>
       <form id="composer" class="composer">
         <div class="modes" role="group" aria-label="Assistant mode">
           <button type="button" data-mode="explain" class="active" aria-pressed="true">Explain</button>
           <button type="button" data-mode="review" aria-pressed="false">Review</button>
           <button type="button" data-mode="plan" aria-pressed="false">Plan a change</button>
-          <button type="button" data-mode="patch" aria-pressed="false">Propose a patch</button>
+          <button type="button" data-mode="patch" aria-pressed="false">Make changes</button>
         </div>
         <label class="sr-only" for="question">Ask about your code</label>
-        <textarea id="question" placeholder="What would you like to understand?" maxlength="1500" rows="2" required></textarea>
+        <textarea id="question" placeholder="Ask a question or describe what to build..." maxlength="1500" rows="2" required></textarea>
         <div class="composer-bottom">
           <label class="source-toggle"><input type="checkbox" id="source-only"> Source search</label>
           <input id="access-code" type="password" placeholder="Demo access code" aria-label="Demo access code" hidden autocomplete="off">
           <button id="send" type="submit" aria-label="Send question">↑</button>
         </div>
       </form>
-      <p class="footnote">Review generated suggestions before using them. This demo never executes or changes your code.</p>
+      <p class="footnote">Changes wait for your approval. Code is never executed. Selected source is sent to Groq for AI requests.</p>
     </section>
+    <aside id="review-panel" class="review-panel" aria-label="Review proposed changes" hidden>
+      <div class="source-header"><strong>Review changes</strong><span id="review-count" aria-live="polite"></span></div>
+      <p id="review-summary"></p>
+      <p id="review-destination" class="subtle"></p>
+      <div id="change-files"></div>
+      <p class="review-note">Accept and reject apply to individual files. Related files may depend on each other. Python syntax is checked; tests have not been run.</p>
+    </aside>
     <aside id="source-panel" class="source-panel" aria-label="Source preview" hidden>
       <div class="source-header"><span id="source-title">Source</span><button id="close-source" aria-label="Close source preview">×</button></div>
       <pre id="source-content"></pre>
     </aside>
   </div>
 </main>
+<dialog id="repository-dialog" aria-labelledby="repository-title">
+  <form id="repository-form">
+    <h2 id="repository-title">Open a local repository</h2>
+    <p>Select a folder on the computer running CodePilot by entering its absolute path.</p>
+    <label for="repository-path">Repository folder</label>
+    <input id="repository-path" type="text" placeholder="C:\Projects\my-app" required autocomplete="off">
+    <p id="local-help">Accepted edits are written to this folder. Source files may be sent to Groq. Hidden files, configuration, and dependency folders are excluded.</p>
+    <p id="repository-error" role="alert"></p>
+    <div class="dialog-actions"><button id="cancel-repository" type="button">Cancel</button><button id="connect-repository" type="submit">Open repository</button></div>
+  </form>
+</dialog>
+<dialog id="import-dialog" aria-labelledby="import-title">
+  <form id="import-form">
+    <h2 id="import-title">Choose files for your workspace</h2>
+    <p id="import-description"></p>
+    <p>Selected file contents will be uploaded to CodePilot. AI requests send relevant content to Groq. Hidden files and dependencies are excluded. Never include secrets.</p>
+    <div class="selection-actions"><button id="select-all-files" type="button">Select all</button><button id="select-no-files" type="button">Clear selection</button></div>
+    <div id="import-list"></div>
+    <p id="import-error" role="alert"></p>
+    <div class="dialog-actions"><button id="cancel-import" type="button">Cancel</button><button id="confirm-import" type="submit">Load selected files</button></div>
+  </form>
+</dialog>
 </body></html>
