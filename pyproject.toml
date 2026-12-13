@@ -1,7 +1,7 @@
 [project]
 name = "capstone-project"
 version = "0.1.0"
-description = "Course-based coding assistant with a reviewable repository edits, a tested web demo, and local agent workflows"
+description = "AI coding workspace with reviewable file edits, a web interface, and local agent workflows"
 authors = [
     {name = "keertipurswani",email = "team@educosys.com"}
 ]

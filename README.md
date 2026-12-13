@@ -1,14 +1,14 @@
 # CodePilot — Claude-inspired coding assistant
 
-A course-based coding assistant extended with a browser demo, source citations, session isolation, a lightweight retrieval baseline, approval-gated repository edits, and regression tests. The original Educosys capstone modules and author metadata are retained. The web demo and reliability changes were added for Anshul Dikshit's portfolio.
+CodePilot is a browser coding workspace for exploring source code and reviewing AI-generated edits. Select a folder or individual files, ask for a focused change, inspect the diff, and accept or reject each proposal before saving it to your laptop. Built with FastAPI, JavaScript, Groq, SQLite, and BM25 retrieval.
 
 **This is an independent learning project, not an Anthropic product.** The configured inference provider is Groq; an Anthropic model is not required.
 
 ## Two runtimes
 
-| | Browser demo | Local course CLI |
+| | Browser demo | Local CLI |
 | --- | --- | --- |
-| Purpose | Explore and review a sample or uploaded codebase | Experiment with the original agent workflows |
+| Purpose | Explore and review a sample or uploaded codebase | Run local agent workflows |
 | Retrieval | BM25 lexical baseline with Python AST chunks or overlapping line chunks | Chroma semantic retrieval; optional Qdrant semantic/hybrid modules |
 | Model | Groq OpenAI-compatible chat API | Groq, OpenAI, or Anthropic |
 | Operations | Explain, review, plan, generate file changes, review diffs, accept/reject, export source | Code search, conversation checkpoints, task planning and local file tools |
@@ -96,7 +96,7 @@ The evaluation is **file-level Hit@1 on 12 developer-authored questions over 3 s
 
 This Python application needs a Python web service. The provided Render configuration explicitly selects `plan: free`; Vercel is not needed for this same-origin frontend/backend deployment.
 
-1. Push this directory as the root of a dedicated GitHub repository, retaining course attribution. Do not push `.env`, `.venv`, `data`, `.educosys`, or credentials.
+1. Push this directory as the root of a dedicated GitHub repository. Do not push `.env`, `.venv`, `data`, `.educosys`, or credentials.
 2. In Render, connect the repository and use the included Blueprint, or create a **Free** Python web service.
 3. Build command: `pip install -r requirements-web.txt`.
 4. Start command: `uvicorn educosys_claude.web.app:app --host 0.0.0.0 --port $PORT`.
@@ -115,7 +115,7 @@ docker run --rm -p 7860:7860 --env-file .env codepilot
 
 The Docker build excludes `.env`; keys are supplied only at runtime. Deployment API credentials (`RENDER_API_KEY` and `GITHUB_TOKEN`) are for the local deployment helper only and must never be configured in the running web app.
 
-## Local course CLI
+## Local CLI
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install -e .
@@ -131,4 +131,4 @@ The default index is Chroma. Live watching is enabled only for Chroma; the Qdran
 
 ## Resume claims
 
-Use `RESUME.md` for a factual course-based project entry. Claim only features demonstrated in your own working setup. Add the actual repository and Live URL after deployment succeeds; do not invent latency, accuracy, users, or throughput figures.
+Use `RESUME.md` for a factual project entry. Claim only features demonstrated in your own working setup. Add the actual repository and Live URL after deployment succeeds; do not invent latency, accuracy, users, or throughput figures.
