@@ -129,6 +129,3 @@ The default index is Chroma. Live watching is enabled only for Chroma; the Qdran
 
 `ALLOW_SHELL=true` enables arbitrary shell execution only for a trusted local session. Path checks are not an OS sandbox. Do not expose the CLI agent, MCP tools, or shell commands to public web requests. `ENABLE_MCP=true` additionally requires Node.js/npx and the appropriate GitHub token.
 
-## Resume claims
-
-Use `RESUME.md` for a factual project entry. Claim only features demonstrated in your own working setup. Add the actual repository and Live URL after deployment succeeds; do not invent latency, accuracy, users, or throughput figures.
